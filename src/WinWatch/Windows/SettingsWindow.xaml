@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WinWatch Settings"
         Width="420"
-        Height="470"
-        WindowStartupLocation="CenterOwner"
+        SizeToContent="Height"
+        WindowStartupLocation="Manual"
         ResizeMode="NoResize"
         ShowInTaskbar="False">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -37,10 +37,7 @@
                       IsChecked="{Binding Use24Hour, Mode=TwoWay}"
                       IsEnabled="{Binding IsDigital}" />
 
-            <TextBlock Text="Changes apply instantly." Foreground="Gray" FontSize="12" Margin="0,0,0,14" />
-
-            <Button Content="Done" HorizontalAlignment="Right" MinWidth="96" Padding="12,6"
-                    Click="Done_Click" />
+            <TextBlock Text="Changes apply instantly. Press Esc to close." Foreground="Gray" FontSize="12" />
         </StackPanel>
     </ScrollViewer>
 </Window>
