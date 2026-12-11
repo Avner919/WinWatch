@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using WinWatch.Core;
@@ -105,11 +105,7 @@ public sealed class AnalogClock : FrameworkElement
     private void DrawNumerals(DrawingContext dc, Point center, double faceRadius, Palette palette)
     {
         var fontSize = Math.Max(8.0, faceRadius * 0.19);
-        var typeface = new Typeface(
-            new FontFamily("Palatino Linotype"),
-            FontStyles.Italic,
-            FontWeights.Normal,
-            FontStretches.Normal);
+        var typeface = Typography.DigitTypeface;
 
         for (var hour = 1; hour <= 12; hour++)
         {
@@ -259,3 +255,4 @@ public sealed class AnalogClock : FrameworkElement
         };
     }
 }
+

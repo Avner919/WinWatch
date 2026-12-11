@@ -76,9 +76,9 @@ so `dotnet test` runs fast and headless, and the UI project stays a thin shell.
   gradient origin offset toward the upper-left for a soft highlight.
 - Markers: 60 small four-point stars on a track at ≈ 94 % of the dial radius, one per
   minute, after the reference dial.
-- Numerals: 1–12 on a radius of ≈ 84 % of the dial, `Palatino Linotype` italic, sized
-  ≈ 19 % of the dial — the gap to the bezel is ≈ 10 % of the dial. Below a 120 px widget
-  they are omitted entirely, because they would overlap.
+- Numerals: 1–12 on a radius of ≈ 84 % of the dial, `Comforter`, sized ≈ 19 % of the
+  dial — the gap to the bezel is ≈ 10 % of the dial. Below a 120 px widget they are
+  omitted entirely, because they would overlap.
 - Hands: Breguet style after the reference — a slender blade of even width, a small
   hollow ring near the tip whose stroke matches the blade, and a hair-fine point beyond.
   Minute ≈ 90 % of the dial with the ring at 74 %, stopping just inside the star track;
@@ -93,9 +93,10 @@ hands.
 ## Digital face
 
 - A `Border` with the dial colour (`#F6F6F6`) and no border stroke, rounded at 5 % of
-  the width; the digits are `#1A1A1A` in `Palatino Linotype` italic. Lining figures keep
-  every digit the same height, so the card hugs them tightly and its height never changes
-  when the time changes.
+  the width; the digits are `#1A1A1A` in `Comforter`. The card height is computed once
+  per size from the widest time, so it never changes while the widget runs; Comforter has
+  old-style figures, so the ink of individual times shifts by a few pixels inside that
+  fixed card.
 - The window is resized to the card: width = `Window size`, height = the height of the
   painted digits plus 2 px above and 4 px below, so there is no empty band around the
   time.
@@ -103,6 +104,14 @@ hands.
   keeps the digits clear of the rounded corners, prevents clipping and keeps the size
   stable when the hour goes from one digit to two.
 - The whole card is the drag surface and the right-click menu opens anywhere on it.
+
+## Fonts
+
+Both dials draw their digits in **Comforter** (a calligraphic face). The font is embedded
+in the application — `src/WinWatch/Fonts/Comforter-Regular.ttf` is listed as a `<Resource>`
+and referenced through `Typography.DigitTypeface`, the single source of truth used by both
+the analog numerals and the digital card. It therefore works on machines where the font is
+not installed. License: SIL Open Font License 1.1, text in `Fonts/OFL.txt`.
 
 ## Angle model
 

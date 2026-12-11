@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -15,4 +15,9 @@
     <ProjectReference Include="..\WinWatch.Core\WinWatch.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Fonts\Comforter-Regular.ttf" />
+  </ItemGroup>
+
 </Project>
+

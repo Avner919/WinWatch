@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
@@ -19,11 +19,7 @@ public partial class MainWindow : Window
     private const double DigitalAirTop = 2.0;
     private const double DigitalAirBottom = 4.0;
 
-    private static readonly Typeface DigitalTypeface = new(
-        new FontFamily("Palatino Linotype"),
-        FontStyles.Italic,
-        FontWeights.Normal,
-        FontStretches.Normal);
+    private static readonly Typeface DigitalTypeface = Typography.DigitTypeface;
 
     private readonly SettingsStore _store;
     private readonly ClockViewModel _viewModel;
@@ -32,6 +28,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        // One source of truth for the digits: the same typeface object is used both for
+        // measuring the card and for the visible text.
+        DigitalView.FontFamily = Typography.Digits;
 
         _store = new SettingsStore(SettingsStore.DefaultPath);
         _viewModel = new ClockViewModel(_store.Load());
@@ -184,3 +184,4 @@ public partial class MainWindow : Window
 
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
 }
+
