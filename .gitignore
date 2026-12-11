@@ -51,6 +51,13 @@ CodeCoverage/
 [Tt]est[Rr]esult*/
 [Bb]uild[Ll]og.*
 
+# IDE and user-specific files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
 # NUnit
 *.VisualState.xml
 TestResult.xml
