@@ -12,7 +12,7 @@
         ShowActivated="False"
         ResizeMode="NoResize"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
-    <Grid>
+    <Grid Background="Transparent">
         <controls:AnalogClock x:Name="AnalogView"
                               Time="{Binding CurrentTime}"
                               Theme="{Binding Theme}"
