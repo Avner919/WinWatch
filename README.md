@@ -2,16 +2,17 @@
 
 A floating clock widget for Windows 11, built with **C# / WPF**.
 
-![WinWatch analog face, light theme](docs/preview-light.png)
+![WinWatch analog face](docs/preview-light.png)
 
 - Borderless, transparent widget that floats over the desktop.
 - **Digital** or **analog** face — switchable live.
 - Analog face: dark bezel, light dial, Arabic numerals, minute ticks and two thin
   hands — no second hand.
-- Digital face: large `HH:mm` in 24-hour or 12-hour form.
-- Live settings: face, theme, transparency, window width/height, always-on-top,
-  12/24-hour format.
-- Remembers its size, position and settings between runs.
+- Digital face: large `HH:mm` in 24-hour or 12-hour form, on a borderless light card
+  that hugs the digits — in this mode the window becomes a wide strip.
+- Live settings: face, transparency, window size (50–800 px), always-on-top,
+  12/24-hour format (digital face only).
+- Remembers its size, position and settings between runs; only one copy runs at a time.
 
 ## Requirements
 
@@ -49,12 +50,6 @@ persistence. They need no Windows desktop session.
 Settings are stored in `%APPDATA%\WinWatch\settings.json`. A missing or corrupt file
 falls back to the defaults, so the widget always starts.
 
-## Themes
-
-| Light | Dark | Neon |
-|:---:|:---:|:---:|
-| ![Light](docs/preview-light.png) | ![Dark](docs/preview-dark.png) | ![Neon](docs/preview-neon.png) |
-
 ## Project layout
 
 | Path | Description |
@@ -62,7 +57,7 @@ falls back to the defaults, so the widget always starts.
 | `src/WinWatch.Core/` | Pure logic (hand angles, time formatting, settings persistence) — unit tested |
 | `src/WinWatch/` | WPF application (widget window, analog renderer, settings window) |
 | `tests/WinWatch.Tests/` | xUnit tests for the core library |
-| `docs/` | Rendered previews of the analog face |
+| `docs/` | Rendered preview of the analog face |
 | `DESIGN.md` | Design document |
 
 ## License

@@ -11,13 +11,10 @@ public sealed class WidgetSettings
 
     public double Opacity { get; set; } = 1.0;
 
-    public double WindowWidth { get; set; } = 260;
-
-    public double WindowHeight { get; set; } = 260;
+    /// <summary>Side of the square widget window, in pixels (50-800).</summary>
+    public double WindowSize { get; set; } = 100;
 
     public bool AlwaysOnTop { get; set; } = true;
-
-    public string Theme { get; set; } = "Light";
 
     /// <summary>Last window position, or <c>null</c> when it was never placed.</summary>
     public double? WindowLeft { get; set; }

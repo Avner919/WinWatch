@@ -34,10 +34,8 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(defaults.IsAnalog, settings.IsAnalog);
         Assert.Equal(defaults.Use24Hour, settings.Use24Hour);
         Assert.Equal(defaults.Opacity, settings.Opacity);
-        Assert.Equal(defaults.WindowWidth, settings.WindowWidth);
-        Assert.Equal(defaults.WindowHeight, settings.WindowHeight);
+        Assert.Equal(defaults.WindowSize, settings.WindowSize);
         Assert.Equal(defaults.AlwaysOnTop, settings.AlwaysOnTop);
-        Assert.Equal(defaults.Theme, settings.Theme);
         Assert.Null(settings.WindowLeft);
         Assert.Null(settings.WindowTop);
     }
@@ -51,10 +49,8 @@ public sealed class SettingsStoreTests : IDisposable
             IsAnalog = false,
             Use24Hour = false,
             Opacity = 0.65,
-            WindowWidth = 420,
-            WindowHeight = 380,
+            WindowSize = 420,
             AlwaysOnTop = false,
-            Theme = "Neon",
             WindowLeft = 1234.5,
             WindowTop = -42,
         });
@@ -64,10 +60,8 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.False(loaded.IsAnalog);
         Assert.False(loaded.Use24Hour);
         Assert.Equal(0.65, loaded.Opacity);
-        Assert.Equal(420, loaded.WindowWidth);
-        Assert.Equal(380, loaded.WindowHeight);
+        Assert.Equal(420, loaded.WindowSize);
         Assert.False(loaded.AlwaysOnTop);
-        Assert.Equal("Neon", loaded.Theme);
         Assert.Equal(1234.5, loaded.WindowLeft);
         Assert.Equal(-42, loaded.WindowTop);
     }
@@ -83,8 +77,23 @@ public sealed class SettingsStoreTests : IDisposable
 
         var settings = new SettingsStore(SettingsPath).Load();
 
-        Assert.Equal(new WidgetSettings().WindowWidth, settings.WindowWidth);
-        Assert.Equal(new WidgetSettings().Theme, settings.Theme);
+        Assert.Equal(new WidgetSettings().WindowSize, settings.WindowSize);
+        Assert.Equal(new WidgetSettings().Opacity, settings.Opacity);
+    }
+
+    [Fact]
+    public void Unknown_keys_from_older_versions_are_ignored()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            SettingsPath,
+            """{ "IsAnalog": false, "Theme": "Dark", "Opacity": 0.5 }""");
+
+        var loaded = new SettingsStore(SettingsPath).Load();
+
+        Assert.False(loaded.IsAnalog);
+        Assert.Equal(0.5, loaded.Opacity);
+        Assert.Equal(new WidgetSettings().WindowSize, loaded.WindowSize);
     }
 
     [Fact]
@@ -95,6 +104,43 @@ public sealed class SettingsStoreTests : IDisposable
         new SettingsStore(nestedPath).Save(new WidgetSettings());
 
         Assert.True(File.Exists(nestedPath));
+    }
+
+    [Fact]
+    public void Save_leaves_no_temporary_file_behind()
+    {
+        var store = new SettingsStore(SettingsPath);
+
+        store.Save(new WidgetSettings());
+
+        Assert.True(File.Exists(SettingsPath));
+        Assert.False(File.Exists(SettingsPath + ".tmp"));
+    }
+
+    [Fact]
+    public void Legacy_window_width_becomes_the_window_size()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            SettingsPath,
+            """{ "IsAnalog": true, "WindowWidth": 160, "WindowHeight": 160 }""");
+
+        var loaded = new SettingsStore(SettingsPath).Load();
+
+        Assert.Equal(160, loaded.WindowSize);
+    }
+
+    [Fact]
+    public void Window_size_wins_over_the_legacy_key()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            SettingsPath,
+            """{ "WindowWidth": 160, "WindowSize": 240 }""");
+
+        var loaded = new SettingsStore(SettingsPath).Load();
+
+        Assert.Equal(240, loaded.WindowSize);
     }
 
     [Fact]

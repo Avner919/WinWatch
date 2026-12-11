@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -11,6 +12,19 @@ namespace WinWatch;
 
 public partial class MainWindow : Window
 {
+    /// <summary>The widest text the digital face can show; the font is fitted to it.</summary>
+    private const string WidestTimeText = "23:59";
+
+    /// <summary>Breathing room around the digits, in device-independent pixels.</summary>
+    private const double DigitalAirTop = 2.0;
+    private const double DigitalAirBottom = 4.0;
+
+    private static readonly Typeface DigitalTypeface = new(
+        new FontFamily("Palatino Linotype"),
+        FontStyles.Italic,
+        FontWeights.Normal,
+        FontStretches.Normal);
+
     private readonly SettingsStore _store;
     private readonly ClockViewModel _viewModel;
     private readonly DispatcherTimer _timer;
@@ -38,7 +52,6 @@ public partial class MainWindow : Window
         ApplyWindowOpacity();
         Topmost = _viewModel.AlwaysOnTop;
         RestorePosition();
-        UpdateDigitalForeground();
         _viewModel.CurrentTime = DateTime.Now;
     }
 
@@ -46,8 +59,8 @@ public partial class MainWindow : Window
     {
         switch (e.PropertyName)
         {
-            case nameof(ClockViewModel.WindowWidth):
-            case nameof(ClockViewModel.WindowHeight):
+            case nameof(ClockViewModel.WindowSize):
+            case nameof(ClockViewModel.IsAnalog):
                 ApplyWindowSize();
                 break;
             case nameof(ClockViewModel.Opacity):
@@ -56,36 +69,78 @@ public partial class MainWindow : Window
             case nameof(ClockViewModel.AlwaysOnTop):
                 Topmost = _viewModel.AlwaysOnTop;
                 break;
-            case nameof(ClockViewModel.Theme):
-                UpdateDigitalForeground();
-                break;
         }
     }
 
+    /// <summary>
+    /// The analog face is square; the digital face is a wide card that hugs the digits, so
+    /// its height comes from the ink the digits actually paint, not from the font line box.
+    /// </summary>
     private void ApplyWindowSize()
     {
-        Width = _viewModel.WindowWidth;
-        Height = _viewModel.WindowHeight;
-        DigitalView.FontSize = Math.Clamp(Height * 0.3, 24, 200);
+        var size = _viewModel.WindowSize;
+        Width = size;
+
+        if (_viewModel.IsAnalog)
+        {
+            Height = size;
+            return;
+        }
+
+        var fontSize = FitDigitalFontSize(size);
+        DigitalView.FontSize = fontSize;
+        DigitalFrame.CornerRadius = new CornerRadius(Math.Max(2.0, Math.Round(size * 0.05)));
+
+        var (inkHeight, inkTop) = MeasureDigitInk(fontSize);
+
+        // Top-align the line box and pull it up by the gap above the painted digits, so the
+        // top gap is exactly DigitalAirTop and the bottom one is DigitalAirBottom.
+        DigitalView.Margin = new Thickness(0, DigitalAirTop - inkTop, 0, 0);
+        Height = Math.Ceiling(inkHeight + DigitalAirTop + DigitalAirBottom);
     }
+
+    /// <summary>
+    /// Picks the largest font that still fits the widest possible time in the card, leaving
+    /// room for the rounded corners, so the digits never touch the edge and the font does
+    /// not jump when the hour changes.
+    /// </summary>
+    private static double FitDigitalFontSize(double width)
+    {
+        const double referenceSize = 100.0;
+        const double widthUsage = 0.84;
+
+        var formatted = CreateDigitalText(WidestTimeText, referenceSize);
+        var ratio = formatted.WidthIncludingTrailingWhitespace / referenceSize;
+        return Math.Clamp(width * widthUsage / ratio, 9, 240);
+    }
+
+    /// <summary>
+    /// Returns the height of the painted digits and how far they start below the line box
+    /// top, so the card can hug the ink instead of the font's ascender/descender padding.
+    /// </summary>
+    private static (double InkHeight, double InkTop) MeasureDigitInk(double fontSize)
+    {
+        var formatted = CreateDigitalText(WidestTimeText, fontSize);
+        var ink = formatted.BuildGeometry(new Point(0, 0)).Bounds;
+        return (ink.Height, ink.Top);
+    }
+
+    private static FormattedText CreateDigitalText(string text, double fontSize) => new(
+        text,
+        CultureInfo.InvariantCulture,
+        FlowDirection.LeftToRight,
+        DigitalTypeface,
+        fontSize,
+        Brushes.Black,
+        1.0);
 
     private void ApplyWindowOpacity() => Opacity = _viewModel.Opacity;
-
-    private void UpdateDigitalForeground()
-    {
-        DigitalView.Foreground = _viewModel.Theme switch
-        {
-            "Dark" => Brushes.WhiteSmoke,
-            "Neon" => new SolidColorBrush(Color.FromRgb(0x00, 0xF0, 0xFF)),
-            _ => Brushes.Black,
-        };
-    }
 
     private void RestorePosition()
     {
         var work = SystemParameters.WorkArea;
-        var width = _viewModel.WindowWidth;
-        var height = _viewModel.WindowHeight;
+        var width = double.IsNaN(Width) ? _viewModel.WindowSize : Width;
+        var height = double.IsNaN(Height) ? _viewModel.WindowSize : Height;
 
         var left = _viewModel.WindowLeft ?? (work.Right - width - 24);
         var top = _viewModel.WindowTop ?? (work.Top + 24);
@@ -110,10 +165,15 @@ public partial class MainWindow : Window
 
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left)
+        if (e.ChangedButton != MouseButton.Left)
         {
-            DragMove();
+            return;
         }
+
+        DragMove();
+
+        // Remember the new place right away, so a crash cannot lose it.
+        SaveSettings();
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)

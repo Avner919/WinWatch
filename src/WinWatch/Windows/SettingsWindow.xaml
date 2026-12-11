@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WinWatch Settings"
         Width="420"
-        Height="560"
+        Height="470"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False">
@@ -15,15 +15,6 @@
                 <ComboBoxItem Content="Analog" />
             </ComboBox>
 
-            <TextBlock Text="Theme" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6" />
-            <ComboBox Margin="0,0,0,14"
-                      SelectedValuePath="Content"
-                      SelectedValue="{Binding Theme, Mode=TwoWay}">
-                <ComboBoxItem Content="Light" />
-                <ComboBoxItem Content="Dark" />
-                <ComboBoxItem Content="Neon" />
-            </ComboBox>
-
             <TextBlock Text="Transparency" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6" />
             <DockPanel Margin="0,0,0,14" LastChildFill="True">
                 <TextBlock DockPanel.Dock="Right" Width="48" VerticalAlignment="Center"
@@ -32,26 +23,19 @@
                         Value="{Binding Opacity, Mode=TwoWay}" />
             </DockPanel>
 
-            <TextBlock Text="Window width" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6" />
+            <TextBlock Text="Window size" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6" />
             <DockPanel Margin="0,0,0,14" LastChildFill="True">
                 <TextBlock DockPanel.Dock="Right" Width="56" VerticalAlignment="Center"
-                           TextAlignment="Right" Text="{Binding WindowWidthText}" />
-                <Slider Minimum="160" Maximum="800" SmallChange="10" LargeChange="40"
-                        Value="{Binding WindowWidth, Mode=TwoWay}" />
-            </DockPanel>
-
-            <TextBlock Text="Window height" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6" />
-            <DockPanel Margin="0,0,0,14" LastChildFill="True">
-                <TextBlock DockPanel.Dock="Right" Width="56" VerticalAlignment="Center"
-                           TextAlignment="Right" Text="{Binding WindowHeightText}" />
-                <Slider Minimum="160" Maximum="800" SmallChange="10" LargeChange="40"
-                        Value="{Binding WindowHeight, Mode=TwoWay}" />
+                           TextAlignment="Right" Text="{Binding WindowSizeText}" />
+                <Slider Minimum="50" Maximum="800" SmallChange="10" LargeChange="40"
+                        Value="{Binding WindowSize, Mode=TwoWay}" />
             </DockPanel>
 
             <CheckBox Content="Always on top" Margin="0,0,0,8"
                       IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}" />
             <CheckBox Content="24-hour format" Margin="0,0,0,14"
-                      IsChecked="{Binding Use24Hour, Mode=TwoWay}" />
+                      IsChecked="{Binding Use24Hour, Mode=TwoWay}"
+                      IsEnabled="{Binding IsDigital}" />
 
             <TextBlock Text="Changes apply instantly." Foreground="Gray" FontSize="12" Margin="0,0,0,14" />
 

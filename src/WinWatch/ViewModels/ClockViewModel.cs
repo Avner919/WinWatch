@@ -10,16 +10,17 @@ namespace WinWatch.ViewModels;
 /// </summary>
 public sealed class ClockViewModel : INotifyPropertyChanged
 {
+    public const double MinWindowSize = 50;
+    public const double MaxWindowSize = 800;
+
     private DateTime _currentTime = DateTime.Now;
     private bool _isAnalog;
     private bool _use24Hour;
     private double _opacity;
-    private double _windowWidth;
-    private double _windowHeight;
+    private double _windowSize;
     private double? _windowLeft;
     private double? _windowTop;
     private bool _alwaysOnTop;
-    private string _theme;
 
     public ClockViewModel(WidgetSettings settings)
     {
@@ -28,12 +29,10 @@ public sealed class ClockViewModel : INotifyPropertyChanged
         _isAnalog = settings.IsAnalog;
         _use24Hour = settings.Use24Hour;
         _opacity = Clamp(settings.Opacity, 0.2, 1.0);
-        _windowWidth = Clamp(settings.WindowWidth, 160, 800);
-        _windowHeight = Clamp(settings.WindowHeight, 160, 800);
+        _windowSize = Clamp(settings.WindowSize, MinWindowSize, MaxWindowSize);
         _windowLeft = settings.WindowLeft;
         _windowTop = settings.WindowTop;
         _alwaysOnTop = settings.AlwaysOnTop;
-        _theme = string.IsNullOrWhiteSpace(settings.Theme) ? "Light" : settings.Theme;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -104,33 +103,19 @@ public sealed class ClockViewModel : INotifyPropertyChanged
 
     public string OpacityText => $"{Math.Round(_opacity * 100)}%";
 
-    public double WindowWidth
+    public double WindowSize
     {
-        get => _windowWidth;
+        get => _windowSize;
         set
         {
-            if (Set(ref _windowWidth, Clamp(value, 160, 800)))
+            if (Set(ref _windowSize, Clamp(value, MinWindowSize, MaxWindowSize)))
             {
-                OnPropertyChanged(nameof(WindowWidthText));
+                OnPropertyChanged(nameof(WindowSizeText));
             }
         }
     }
 
-    public string WindowWidthText => $"{Math.Round(_windowWidth)} px";
-
-    public double WindowHeight
-    {
-        get => _windowHeight;
-        set
-        {
-            if (Set(ref _windowHeight, Clamp(value, 160, 800)))
-            {
-                OnPropertyChanged(nameof(WindowHeightText));
-            }
-        }
-    }
-
-    public string WindowHeightText => $"{Math.Round(_windowHeight)} px";
+    public string WindowSizeText => $"{Math.Round(_windowSize)} px";
 
     public double? WindowLeft
     {
@@ -150,23 +135,15 @@ public sealed class ClockViewModel : INotifyPropertyChanged
         set => Set(ref _alwaysOnTop, value);
     }
 
-    public string Theme
-    {
-        get => _theme;
-        set => Set(ref _theme, value);
-    }
-
     public WidgetSettings ToSettings() => new()
     {
         IsAnalog = _isAnalog,
         Use24Hour = _use24Hour,
         Opacity = _opacity,
-        WindowWidth = _windowWidth,
-        WindowHeight = _windowHeight,
+        WindowSize = _windowSize,
         WindowLeft = _windowLeft,
         WindowTop = _windowTop,
         AlwaysOnTop = _alwaysOnTop,
-        Theme = _theme,
     };
 
     private bool Set<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

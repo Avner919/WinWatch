@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:WinWatch.Controls"
         Title="WinWatch"
-        Width="260"
-        Height="260"
+        Width="100"
+        Height="100"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -15,16 +15,23 @@
     <Grid Background="Transparent">
         <controls:AnalogClock x:Name="AnalogView"
                               Time="{Binding CurrentTime}"
-                              Theme="{Binding Theme}"
                               Visibility="{Binding IsAnalog, Converter={StaticResource BoolToVisibility}}" />
 
-        <TextBlock x:Name="DigitalView"
-                   Text="{Binding TimeText}"
-                   FontFamily="Segoe UI Light"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   TextAlignment="Center"
-                   Visibility="{Binding IsDigital, Converter={StaticResource BoolToVisibility}}" />
+        <!-- Digital face: a borderless light card that hugs the digits, so the window
+             itself becomes that card (no empty space above or below the time). -->
+        <Border x:Name="DigitalFrame"
+                Background="#F6F6F6"
+                BorderThickness="0"
+                Visibility="{Binding IsDigital, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock x:Name="DigitalView"
+                       Text="{Binding TimeText}"
+                       FontFamily="Palatino Linotype"
+                       FontStyle="Italic"
+                       Foreground="#1A1A1A"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Top"
+                       TextAlignment="Center" />
+        </Border>
 
         <Grid.ContextMenu>
             <ContextMenu>

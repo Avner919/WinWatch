@@ -15,30 +15,34 @@ hands — no second hand.
 - **Floating widget window** — borderless, transparent, optional "always on top",
   draggable with the left mouse button, position and size remembered between runs.
 - **Two faces**
-  - **Digital** — `HH:mm` (24 h) or `H:mm` (12 h), large, centered.
+  - **Digital** — `HH:mm` (24 h) or `H:mm` (12 h), large, centered, on a borderless
+    light card that hugs the digits. In this mode the window is a wide strip whose
+    height comes from the rendered text, so no empty space is left above or below.
   - **Analog** — dark bezel, light dial, 1–12 numerals, minute ticks, hour + minute
     hands only. The minute hand rotates smoothly (seconds are folded into the angle),
     the hour hand follows minutes.
 - **Settings** (right-click the widget → *Settings…*)
   - Face: Digital / Analog
-  - Theme: Light / Dark / Neon
   - Transparency (window opacity 20 %–100 %)
-  - Window width (160–800 px)
-  - Window height (160–800 px)
+  - Window size — a single side of the square window, 50–800 px
   - Always on top: on / off
-  - 24-hour format: on / off
+  - 24-hour format: on / off — only meaningful for the digital face, disabled for analog
   - Changes apply live to the widget.
-- **Persistence** — `%APPDATA%\WinWatch\settings.json` stores face, theme,
-  opacity, size, topmost, 12/24 h, and window position. Corrupt/missing file falls
-  back to defaults.
+- **Persistence** — `%APPDATA%\WinWatch\settings.json` stores face, opacity, size,
+  topmost, 12/24 h, and window position. The file is written after every drag and on
+  exit, through a temporary neighbour so a crash never leaves it half-written; a
+  corrupt/missing file falls back to defaults, and the old `WindowWidth`/`WindowHeight`
+  keys are still read as the window size.
+- **Single instance** — a named mutex guards the process: a second copy exits
+  immediately, so two identical topmost widgets never fight over the desktop.
 - **Exit** — right-click → *Exit* (the widget does not appear in the taskbar).
 
 ### Out of scope (not requested)
 
 - Date, day of week, world clocks, alarms, timers.
 - Seconds hand / seconds display.
-- Click-through mode, custom colour pickers beyond the three themes, tray icon,
-  auto-start at login, packaging/installer.
+- Click-through mode, custom colours or themes, tray icon, auto-start at login,
+  packaging/installer.
 
 ## Architecture
 
@@ -67,18 +71,38 @@ so `dotnet test` runs fast and headless, and the UI project stays a thin shell.
 ## Analog rendering details (matches the reference)
 
 - `DrawingContext` in `OnRender`, everything scales from `min(ActualWidth, ActualHeight)`.
-- Bezel: solid dark ring ≈ 8 % of the outer radius.
+- Bezel: solid dark ring ≈ 4 % of the outer radius.
 - Dial: `RadialGradientBrush` from a light inner colour to a slightly darker rim,
   gradient origin offset toward the upper-left for a soft highlight.
-- Ticks: 60 marks; every 5th is longer/thicker (hour marks).
-- Numerals: 1–12 on a radius of ≈ 74 % of the dial, `Segoe UI`, sized ≈ 19 % of the dial.
-- Hands: thin rounded strokes; minute ≈ 87 % of the dial, hour ≈ 56 %; short
+- Markers: 60 small four-point stars on a track at ≈ 94 % of the dial radius, one per
+  minute, after the reference dial.
+- Numerals: 1–12 on a radius of ≈ 84 % of the dial, `Palatino Linotype` italic, sized
+  ≈ 19 % of the dial — the gap to the bezel is ≈ 10 % of the dial. Below a 120 px widget
+  they are omitted entirely, because they would overlap.
+- Hands: Breguet style after the reference — a slender blade of even width, a small
+  hollow ring near the tip whose stroke matches the blade, and a hair-fine point beyond.
+  Minute ≈ 90 % of the dial with the ring at 74 %, stopping just inside the star track;
+  hour ≈ 71.5 % with the ring at 56.5 %, which keeps its tip clear of the numerals; short
   counterweight tails; small centre cap.
 - No second hand.
 
-The three palettes live in `AnalogClock.Palette`: Light (dark bezel, light dial, dark
-grey hands), Dark (near-black dial, white hands), Neon (deep purple dial, cyan ticks and
-numerals, magenta hands).
+The face always uses the light palette from the reference image, defined in
+`AnalogClock.Palette.Create()`: dark bezel, light dial, dark grey ticks, numerals and
+hands.
+
+## Digital face
+
+- A `Border` with the dial colour (`#F6F6F6`) and no border stroke, rounded at 5 % of
+  the width; the digits are `#1A1A1A` in `Palatino Linotype` italic. Lining figures keep
+  every digit the same height, so the card hugs them tightly and its height never changes
+  when the time changes.
+- The window is resized to the card: width = `Window size`, height = the height of the
+  painted digits plus 2 px above and 4 px below, so there is no empty band around the
+  time.
+- The font is fitted to the widest time (`23:59`) within 84 % of the card width: that
+  keeps the digits clear of the rounded corners, prevents clipping and keeps the size
+  stable when the hour goes from one digit to two.
+- The whole card is the drag surface and the right-click menu opens anywhere on it.
 
 ## Angle model
 
@@ -96,7 +120,7 @@ Pure logic is covered by xUnit tests in `tests/WinWatch.Tests`:
 - `ClockMathTests` — hand angles, smooth minute hand, 12-hour wrap, 6:30 position.
 - `TimeFormatterTests` — 24 h vs 12 h, midnight/noon edges, no seconds on the face.
 - `SettingsStoreTests` — defaults when missing, round-trip, corrupt JSON fallback,
-  directory creation, `%APPDATA%\WinWatch` default path.
+  directory creation, ignored unknown keys, `%APPDATA%\WinWatch` default path.
 
 The WPF project contains no business logic, so it needs no unit tests; the analog
 renderer is checked visually through the previews in `docs/`.
@@ -124,4 +148,4 @@ Requires the .NET 8 SDK (pinned in `global.json`).
 - Optional click-through / transparent-to-mouse.
 - Tray icon with quick toggles.
 - Auto-start at login.
-- Custom accent colour beyond the three built-in themes.
+- Custom colours beyond the built-in light palette.
